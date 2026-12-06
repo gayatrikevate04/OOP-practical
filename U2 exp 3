@@ -2,141 +2,106 @@
 #include <string>
 using namespace std;
 
-// Single Inheritance - Person to Student
-class Person {
-protected:
-    string name;
-    int age;
-    string address;
+// Forward declaration for friend class
+class FriendClassExample;
 
-public:
-    Person() {
-        name = "Unknown";
-        age = 0;
-        address = "Unknown";
-    }
-    
-    Person(string n, int a, string addr) {
-        name = n;
-        age = a;
-        address = addr;
-    }
-    
-    void displayPerson() {
-        cout << "Name: " << name << endl;
-        cout << "Age: " << age << endl;
-        cout << "Address: " << address << endl;
-    }
-};
-
-class Student : public Person {
+// Class with static data members and static member functions
+class StaticExample {
 private:
-    int rollNumber;
-    float marks;
+    static int count;
+    int id;
 
 public:
-    Student() : Person() {
-        rollNumber = 0;
-        marks = 0;
+    StaticExample() {
+        count++;
+        id = count;
     }
-    
-    Student(string n, int a, string addr, int roll, float m) 
-        : Person(n, a, addr) {
-        rollNumber = roll;
-        marks = m;
+
+    static void showCount() {
+        cout << "Total objects created: " << count << endl;
     }
-    
-    void displayStudent() {
-        displayPerson();
-        cout << "Roll Number: " << rollNumber << endl;
-        cout << "Marks: " << marks << endl;
+
+    void display() {
+        cout << "Object ID: " << id << endl;
     }
 };
 
-// Multilevel Inheritance - Vehicle -> Car -> ElectricCar
-class Vehicle {
-protected:
-    string brand;
-    string model;
-    int year;
+int StaticExample::count = 0;
 
-public:
-    Vehicle() {
-        brand = "Unknown";
-        model = "Unknown";
-        year = 0;
-    }
-    
-    Vehicle(string b, string m, int y) {
-        brand = b;
-        model = m;
-        year = y;
-    }
-    
-    void displayVehicle() {
-        cout << "Brand: " << brand << endl;
-        cout << "Model: " << model << endl;
-        cout << "Year: " << year << endl;
-    }
-};
+// Classes for friend function demonstration
+class ClassA;
+class ClassB;
 
-class Car : public Vehicle {
-protected:
-    int numberOfDoors;
-    string fuelType;
-
-public:
-    Car() : Vehicle() {
-        numberOfDoors = 4;
-        fuelType = "Petrol";
-    }
-    
-    Car(string b, string m, int y, int doors, string fuel) 
-        : Vehicle(b, m, y) {
-        numberOfDoors = doors;
-        fuelType = fuel;
-    }
-    
-    void displayCar() {
-        displayVehicle();
-        cout << "Number of Doors: " << numberOfDoors << endl;
-        cout << "Fuel Type: " << fuelType << endl;
-    }
-};
-
-class ElectricCar : public Car {
+class ClassA {
 private:
-    int batteryCapacity; // in kWh
-    int range; // in km
+    int valueA;
 
 public:
-    ElectricCar() : Car() {
-        batteryCapacity = 0;
-        range = 0;
+    ClassA(int v) : valueA(v) {}
+    friend void compareValues(ClassA &a, ClassB &b);
+};
+
+class ClassB {
+private:
+    int valueB;
+
+public:
+    ClassB(int v) : valueB(v) {}
+    friend void compareValues(ClassA &a, ClassB &b);
+};
+
+// Friend function accessing private members of two classes
+void compareValues(ClassA &a, ClassB &b) {
+    cout << "Value in ClassA: " << a.valueA << endl;
+    cout << "Value in ClassB: " << b.valueB << endl;
+    if (a.valueA > b.valueB) {
+        cout << "ClassA value is greater" << endl;
+    } else if (a.valueA < b.valueB) {
+        cout << "ClassB value is greater" << endl;
+    } else {
+        cout << "Both values are equal" << endl;
     }
+}
+
+// Friend Class demonstration
+class SecretData {
+private:
+    string password;
+    int secretNumber;
+
+public:
+    SecretData(string p, int n) : password(p), secretNumber(n) {}
     
-    ElectricCar(string b, string m, int y, int doors, string fuel, 
-                int battery, int r) 
-        : Car(b, m, y, doors, fuel) {
-        batteryCapacity = battery;
-        range = r;
-    }
-    
-    void displayElectricCar() {
-        displayCar();
-        cout << "Battery Capacity: " << batteryCapacity << " kWh" << endl;
-        cout << "Range: " << range << " km" << endl;
+    // Declaring FriendClassExample as friend
+    friend class FriendClassExample;
+};
+
+class FriendClassExample {
+public:
+    void displaySecret(SecretData &s) {
+        cout << "Accessing private members through friend class:" << endl;
+        cout << "Password: " << s.password << endl;
+        cout << "Secret Number: " << s.secretNumber << endl;
     }
 };
 
 int main() {
-    cout << "===== Single Inheritance - Student =====" << endl;
-    Student s("John Doe", 20, "123 Main Street", 101, 85.5);
-    s.displayStudent();
+    cout << "===== Static Members Demonstration =====" << endl;
+    StaticExample s1, s2, s3;
+    StaticExample::showCount();
+    s1.display();
+    s2.display();
+    s3.display();
     
-    cout << "\n===== Multilevel Inheritance - Electric Car =====" << endl;
-    ElectricCar tesla("Tesla", "Model S", 2023, 4, "Electric", 100, 650);
-    tesla.displayElectricCar();
+    cout << "\n===== Friend Function Demonstration =====" << endl;
+    ClassA a(50);
+    ClassB b(30);
+    compareValues(a, b);
+    
+    cout << "\n===== Friend Class Demonstration =====" << endl;
+    SecretData secret("myPassword123", 999);
+    FriendClassExample friendObj;
+    friendObj.displaySecret(secret);
     
     return 0;
 }
